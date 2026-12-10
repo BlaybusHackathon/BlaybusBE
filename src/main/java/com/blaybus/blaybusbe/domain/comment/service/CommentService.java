@@ -77,6 +77,13 @@ public class CommentService {
         TaskFeedback feedback = feedbackRepository.findById(feedbackId)
                 .orElseThrow(() -> new CustomException(ErrorCode.FEEDBACK_NOT_FOUND));
 
+        // 댓글 작성과 같은 기준: 이 피드백의 멘토 또는 멘티만 조회 가능
+        Long mentorId = feedback.getMentor().getId();
+        Long menteeId = feedback.getTask().getMentee().getId();
+        if (!userId.equals(mentorId) && !userId.equals(menteeId)) {
+            throw new CustomException(ErrorCode.UNAUTHORIZED_ACCESS);
+        }
+
         List<Answer> answers = answerRepository.findByFeedbackIdOrderByCreatedAtAsc(feedbackId);
 
         // 요청자가 이 피드백의 담당 멘토라면, 목록 중 멘티가 쓴 글을 모두 읽음 처리
